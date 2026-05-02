@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Love Gallery</title>
+
+<style>
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: sans-serif;
+}
+
+body {
+  background: #f5f5f5;
+}
+
+/* HEADER */
+header {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 70px;
+  background: white;
+  display: flex;
+  align-items: center;
+  padding: 0 20px;
+  box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+  z-index: 1000;
+}
+.logo img {
+  height: 40px;
+  width: auto;
+  display: block;
+  object-fit: contain;
+}
+.logo {
+  font-size: 24px;
+  color: #ff4d6d;
+  font-weight: bold;
+}
+
+.card video {
+  width: 100%;
+  border-radius: 10px;
+}
+.search {
+  flex: 1;
+  margin: 0 20px;
+}
+
+.search input {
+  width: 100%;
+  padding: 12px 20px;
+  border-radius: 999px;
+  border: none;
+  background: #eee;
+  outline: none;
+}
+
+/* SIDEBAR */
+.sidebar {
+  position: fixed;
+  top: 70px;
+  left: 0;
+  width: 180px;
+  height: 100%;
+  background: white;
+  padding: 20px;
+  border-right: 1px solid #eee;
+}
+
+.sidebar button {
+  display: block;
+  width: 100%;
+  padding: 10px;
+  border: none;
+  background: none;
+  text-align: left;
+  margin-bottom: 10px;
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+.sidebar button.active,
+.sidebar button:hover {
+  background: #ffe5ec;
+  color: #ff4d6d;
+}
+
+/* MAIN */
+main {
+  margin-top: 80px;
+  margin-left: 200px;
+  padding: 20px;
+}
+
+/* MASONRY */
+.gallery {
+  column-count: 4;
+  column-gap: 15px;
+}
+
+@media (max-width: 1000px) {
+  .gallery { column-count: 3; }
+}
+@media (max-width: 700px) {
+  .gallery { column-count: 2; }
+}
+@media (max-width: 500px) {
+  .gallery { column-count: 1; }
+}
+.card {
+  position: relative;
+}
+
+.fav-btn {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  background: white;
+  padding: 5px 8px;
+  border-radius: 50%;
+  cursor: pointer;
+  color: #999;
+}
+
+.fav-btn.active {
+  color: red;
+}
+
+.card {
+  background: white;
+  margin-bottom: 15px;
+  border-radius: 15px;
+  overflow: hidden;
+  cursor: pointer;
+  transition: 0.3s;
+  break-inside: avoid;
+}
+
+.card:hover {
+  transform: scale(1.03);
+}
+
+.card img {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.card .info {
+  padding: 10px;
+}
+
+.card h4 {
+  font-size: 14px;
+}
+
+.card p {
+  font-size: 12px;
+  color: #777;
+}
+
+/* SPLASH SCREEN */
+#splash {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 9999;
+  animation: fadeOut 1s ease forwards;
+  animation-delay: 2s;
+}
+
+#splash h1 {
+  font-size: 48px;
+  letter-spacing: 8px;
+  color: #111;
+  animation: zoomText 1s ease;
+}
+
+/* ANIMASI TEXT MASUK */
+@keyframes zoomText {
+  from {
+    transform: scale(0.5);
+    opacity: 0;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+/* ANIMASI HILANG */
+@keyframes fadeOut {
+  to {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+
+/* MODAL */
+.modal {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0,0,0,0.8);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  z-index: 2000;
+}
+
+.modal.active {
+  display: flex;
+}
+
+.modal img {
+  max-width: 80%;
+  max-height: 70%;
+  border-radius: 15px;
+  animation: zoom 0.3s ease;
+}
+
+@keyframes zoom {
+  from { transform: scale(0.8); opacity: 0;}
+  to { transform: scale(1); opacity: 1;}
+}
+
+.modal h2 {
+  color: white;
+  margin-top: 15px;
+}
+
+.modal p {
+  color: #ddd;
+}
+
+.close {
+  position: absolute;
+  top: 20px;
+  right: 30px;
+  font-size: 30px;
+  color: white;
+  cursor: pointer;
+}
+</style>
+</head>
+<div id="splash">
+  <h1>𝗬𝗔𝗡𝗜𝗡</h1>
+  <p style="margin-top:10px; color:#888;">for someone special</p>
+</div>
+<body>
+
+<header>
+  <div class="logo">
+  <img src="images/Y.jpg" alt="logo">
+</div>
+  <div class="search">
+    <input type="text" id="search" placeholder="Cari foto...">
+  </div>
+</header>
+
+<div class="sidebar">
+  <button class="active" data-cat="all">Semua</button>
+  <button data-cat="aib">Aib</button>
+  <button data-cat="kyut">Kyut</button>
+  <button data-cat="random">Random</button>
+  <button data-cat="favorit">Favorit</button>
+</div>
+
+<main>
+    <div class="gallery" id="gallery"></div>
+  <!-- <div class="gallery" id="gallery">
+
+    
+    <div class="card" data-title="Cewe Imut" data-cat="kyut">
+      <img src="https://picsum.photos/300/400?1">
+      <div class="info">
+        <h4>Cewe Imut</h4>
+        <p>Lucu banget</p>
+      </div>
+    </div>
+
+    <div class="card" data-title="Mirror Selfie" data-cat="random">
+      <img src="https://picsum.photos/300/500?2">
+      <div class="info">
+        <h4>Mirror Selfie</h4>
+        <p>Estetik</p>
+      </div>
+    </div>
+
+    <div class="card" data-title="Night Vibes" data-cat="favorit">
+      <img src="https://picsum.photos/300/350?3">
+      <div class="info">
+        <h4>Night Vibes</h4>
+        <p>Malam hari</p>
+      </div>
+    </div>
+
+    <div class="card" data-title="Senyum Manis" data-cat="kyut">
+      <img src="https://picsum.photos/300/450?4">
+      <div class="info">
+        <h4>Senyum Manis</h4>
+        <p>Bikin adem</p>
+      </div>
+    </div>
+
+    <div class="card" data-title="Random Pic" data-cat="random">
+      <img src="https://picsum.photos/300/380?5">
+      <div class="info">
+        <h4>Random Pic</h4>
+        <p>Gak jelas tapi bagus</p>
+      </div>
+    </div> -->
+
+  </div>
+</main>
+
+<!-- MODAL -->
+<div class="modal" id="modal">
+  <span class="close" id="close">&times;</span>
+  <img id="modal-img">
+  <h2 id="modal-title"></h2>
+  <p id="modal-desc"></p>
+</div>
+
+<script>
+setTimeout(() => {
+  document.getElementById("splash").remove();
+}, 3000);
+
+let favorites = JSON.parse(localStorage.getItem("favorites")) || [];
+
+const gallery = document.getElementById("gallery");
+const modal = document.getElementById("modal");
+const modalImg = document.getElementById("modal-img");
+const modalTitle = document.getElementById("modal-title");
+const modalDesc = document.getElementById("modal-desc");
+const closeBtn = document.getElementById("close");
+
+let currentFilter = "all";
+
+// =====================
+// AUTO FILE
+// =====================
+const files = [];
+
+for (let i = 1; i <= 29; i++) {
+  if (i >= 26) {
+    files.push(`img/${i}.mp4`);
+  } else {
+    files.push(`img/${i}.jpeg`);
+  }
+}
+
+// =====================
+// KATEGORI
+// =====================
+const aibList = ["8.jpeg", "15.jpeg", "5.jpeg", "2.jpeg", "18.jpeg"];
+const kyutList = ["17.jpeg", "23.jpeg", "19.jpeg", "25.jpeg", "20.jpeg", "13.jpeg", "16.jpeg"];
+
+
+// =====================
+// GENERATE CARD
+// =====================
+files.forEach(file => {
+  const card = document.createElement("div");
+  card.className = "card";
+  card.dataset.title = file;
+
+  const fileName = file.split("/").pop();
+
+  if (aibList.includes(fileName)) {
+    card.dataset.cat = "aib";
+  } else if (kyutList.includes(fileName)) {
+    card.dataset.cat = "kyut";
+  } else {
+    card.dataset.cat = "random";
+  }
+
+  const isVideo = file.endsWith(".mp4");
+
+  card.innerHTML = `
+    <div class="fav-btn ${favorites.includes(fileName) ? "active" : ""}">♥</div>
+    ${isVideo 
+      ? `<video src="${file}" muted></video>` 
+      : `<img src="${file}">`
+    }
+    <div class="info">
+      <h4>${fileName}</h4>
+      <p>Koleksi</p>
+    </div>
+  `;
+
+  gallery.appendChild(card);
+});
+
+// =====================
+// EVENT GLOBAL CLICK
+// =====================
+document.addEventListener("click", e => {
+
+  // =====================
+  // CLICK FAVORIT
+  // =====================
+  if (e.target.classList.contains("fav-btn")) {
+    e.stopPropagation();
+
+    const card = e.target.closest(".card");
+    const fileName = card.dataset.title.split("/").pop();
+
+    e.target.classList.toggle("active");
+
+    if (favorites.includes(fileName)) {
+      favorites = favorites.filter(f => f !== fileName);
+    } else {
+      favorites.push(fileName);
+    }
+
+    localStorage.setItem("favorites", JSON.stringify(favorites));
+
+    // AUTO REFRESH kalau lagi di tab favorit
+    applyFilter(currentFilter);
+    return;
+  }
+
+  // =====================
+  // CLICK CARD (MODAL)
+  // =====================
+  const card = e.target.closest(".card");
+  if (!card) return;
+
+  const file = card.dataset.title;
+  const isVideo = file.endsWith(".mp4");
+
+  modal.classList.add("active");
+
+  const oldVideo = modal.querySelector("video");
+  if (oldVideo) oldVideo.remove();
+
+  if (isVideo) {
+    modalImg.style.display = "none";
+
+    const vid = document.createElement("video");
+    vid.src = file;
+    vid.controls = true;
+    vid.autoplay = true;
+    vid.style.maxWidth = "80%";
+    vid.style.borderRadius = "15px";
+
+    modal.appendChild(vid);
+  } else {
+    modalImg.style.display = "block";
+    modalImg.src = file;
+  }
+
+  modalTitle.innerText = file.split("/").pop();
+  modalDesc.innerText = "Preview";
+});
+
+// =====================
+// CLOSE MODAL
+// =====================
+function closeModal() {
+  modal.classList.remove("active");
+
+  const vid = modal.querySelector("video");
+  if (vid) vid.remove();
+}
+
+closeBtn.onclick = closeModal;
+
+modal.onclick = (e) => {
+  if (e.target === modal) closeModal();
+};
+
+// =====================
+// SEARCH
+// =====================
+document.getElementById("search").addEventListener("input", e => {
+  applyFilter(currentFilter, e.target.value.toLowerCase());
+});
+
+// =====================
+// FILTER FUNCTION
+// =====================
+function applyFilter(cat, searchVal = "") {
+  currentFilter = cat;
+
+  document.querySelectorAll(".card").forEach(card => {
+    const fileName = card.dataset.title.split("/").pop().toLowerCase();
+
+    let matchCategory;
+
+    if (cat === "favorit") {
+      matchCategory = favorites.includes(fileName);
+    } else {
+      matchCategory = (cat === "all" || card.dataset.cat === cat);
+    }
+
+    const matchSearch = fileName.includes(searchVal);
+
+    card.style.display = (matchCategory && matchSearch) ? "block" : "none";
+  });
+}
+
+// =====================
+// SIDEBAR FILTER
+// =====================
+document.querySelectorAll(".sidebar button").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelector(".sidebar .active").classList.remove("active");
+    btn.classList.add("active");
+
+    applyFilter(btn.dataset.cat);
+  });
+});
+</script>
+
+</body>
+</html>
